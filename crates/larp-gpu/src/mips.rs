@@ -868,7 +868,10 @@ pub unsafe extern "system" fn view(resource: *const [u32; 14], desc: *const [u32
         return;
     }
     // SAFETY: the caller's descriptions.
-    let (resource, desc) = unsafe { (resource.read_unaligned(), desc.read_unaligned()) };
+    let (mut resource, mut desc) = unsafe { (resource.read_unaligned(), desc.read_unaligned()) };
+    // As the device method's (`crate::descriptor::create_placed_srv`): its
+    // record names a placed view's shape.
+    crate::descriptor::without_padding(false, &mut resource, &mut desc);
     view_of(&resource, &desc, slot, false);
 }
 
